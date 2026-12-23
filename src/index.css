@@ -2,66 +2,263 @@
 @tailwind components;
 @tailwind utilities;
 
-@layer base {
-  :root {
-    --background: 0 0% 100%;
-    --foreground: 222.2 84% 4.9%;
-    --card: 0 0% 100%;
-    --card-foreground: 222.2 84% 4.9%;
-    --popover: 0 0% 100%;
-    --popover-foreground: 222.2 84% 4.9%;
-    --primary: 221.2 83.2% 53.3%;
-    --primary-foreground: 210 40% 98%;
-    --secondary: 210 40% 96.1%;
-    --secondary-foreground: 222.2 47.4% 11.2%;
-    --muted: 210 40% 96.1%;
-    --muted-foreground: 215.4 16.3% 46.9%;
-    --accent: 210 40% 96.1%;
-    --accent-foreground: 222.2 47.4% 11.2%;
-    --destructive: 0 84.2% 60.2%;
-    --destructive-foreground: 210 40% 98%;
-    --border: 214.3 31.8% 91.4%;
-    --input: 214.3 31.8% 91.4%;
-    --ring: 221.2 83.2% 53.3%;
-    --radius: 0.5rem;
+@import url('https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@300;400;600;700&display=swap');
+
+:root {
+  --background: 45 40% 98%; /* 부드러운 크림색 계열 */
+  --foreground: 260 15% 15%; /* 짙은 보라빛 그레이 */
+  --card: 0 0% 100%;
+  --card-foreground: 260 15% 15%;
+  --border: 275 30% 90%;
+  --primary: 270 70% 50%;
+  --primary-foreground: 0 0% 100%;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+/* 폰트 전역 설정 (맑은 고딕 통일) */
+*, body, p, span, button, input, textarea, select, h1, h2, h3, h4, h5, h6, .badge, .btn, .card-keyword, .tarot-interpretation, .logo-title, .glass-nav a, .glass-nav span {
+  font-family: 'Malgun Gothic', '맑은 고딕', sans-serif !important;
+}
+
+body {
+  margin: 0;
+  padding: 0;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  /* 부드러운 파스텔 그라데이션배경: 크림(#FCFBF7), 연한 핑크(#FFF0F6), 파스텔 스카이블루(#F3F8FC) */
+  background: linear-gradient(135deg, #FCFBF7 0%, #FFF0F6 50%, #F3F8FC 100%) !important;
+  color: #2A2830 !important;
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+/* Cosmic Pastel Background */
+.bg-pastel-cosmic, .bg-radial-cosmic {
+  background: linear-gradient(135deg, #FCFBF7 0%, #FFF0F6 50%, #F3F8FC 100%) !important;
+}
+
+/* White Glassmorphism Card Style (화이트 아크릴 유리 효과) */
+.glass-card, .glass-card-light {
+  background: rgba(255, 255, 255, 0.65) !important;
+  backdrop-filter: blur(16px) saturate(140%) !important;
+  -webkit-backdrop-filter: blur(16px) saturate(140%) !important;
+  border: 1px solid rgba(255, 255, 255, 0.8) !important;
+  border-radius: 1.25rem;
+  box-shadow: 0 10px 40px 0 rgba(168, 85, 247, 0.06), 0 2px 10px 0 rgba(0, 0, 0, 0.02) !important;
+  color: #2A2830 !important;
+}
+
+/* Input Fields Glassmorphism */
+.glass-input {
+  background: rgba(255, 255, 255, 0.85) !important;
+  border: 1px solid rgba(168, 85, 247, 0.25) !important;
+  color: #2A2830 !important;
+  transition: all 0.3s ease;
+}
+.glass-input:focus {
+  background: rgba(255, 255, 255, 1) !important;
+  border-color: rgba(168, 85, 247, 0.6) !important;
+  box-shadow: 0 0 12px rgba(168, 85, 247, 0.15) !important;
+  outline: none;
+}
+
+/* Custom Cosmic Gold Text (밝은 테마에 맞추어 골드 그라데이션 가독성 조정) */
+.text-gold-cosmic {
+  background: linear-gradient(135deg, #B58A00 0%, #D97706 50%, #92400E 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  font-weight: 700;
+}
+
+/* Navigation Header Glassmorphism (밝은 아크릴 스타일) */
+.glass-nav {
+  background: rgba(255, 255, 255, 0.75) !important;
+  backdrop-filter: blur(20px) !important;
+  -webkit-backdrop-filter: blur(20px) !important;
+  border-bottom: 1px solid rgba(168, 85, 247, 0.15) !important;
+  z-index: 40;
+}
+
+/* Slow Spin for Compass */
+@keyframes spin-slow {
+  from {
+    transform: rotate(0deg);
   }
- 
-  .dark {
-    --background: 222.2 84% 4.9%;
-    --foreground: 210 40% 98%;
-    --card: 222.2 84% 4.9%;
-    --card-foreground: 210 40% 98%;
-    --popover: 222.2 84% 4.9%;
-    --popover-foreground: 210 40% 98%;
-    --primary: 217.2 91.2% 59.8%;
-    --primary-foreground: 222.2 47.4% 11.2%;
-    --secondary: 217.2 32.6% 17.5%;
-    --secondary-foreground: 210 40% 98%;
-    --muted: 217.2 32.6% 17.5%;
-    --muted-foreground: 215 20.2% 65.1%;
-    --accent: 217.2 32.6% 17.5%;
-    --accent-foreground: 210 40% 98%;
-    --destructive: 0 62.8% 30.6%;
-    --destructive-foreground: 210 40% 98%;
-    --border: 217.2 32.6% 17.5%;
-    --input: 217.2 32.6% 17.5%;
-    --ring: 224.3 76.3% 48%;
+  to {
+    transform: rotate(360deg);
+  }
+}
+.animate-spin-slow {
+  animation: spin-slow 25s linear infinite;
+}
+
+/* Floating animation for angels (둥실둥실 천사 효과) */
+@keyframes float {
+  0% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-10px);
+  }
+  100% {
+    transform: translateY(0px);
+  }
+}
+.animate-float {
+  animation: float 5s ease-in-out infinite;
+}
+
+/* 첫 번째 천사용 float 애니메이션 (4초 주기) */
+@keyframes float-angel-1 {
+  0% {
+    transform: translateY(0px) rotate(0deg);
+  }
+  50% {
+    transform: translateY(-8px) rotate(2deg);
+  }
+  100% {
+    transform: translateY(0px) rotate(0deg);
   }
 }
 
-@layer base {
-  * {
-    @apply border-0;
+/* 두 번째 천사용 float 애니메이션 (5초 주기) */
+@keyframes float-angel-2 {
+  0% {
+    transform: translateY(0px) rotate(0deg);
   }
-  body {
-    background-color: hsl(var(--background));
-    color: hsl(var(--foreground));
+  50% {
+    transform: translateY(-12px) rotate(-2deg);
+  }
+  100% {
+    transform: translateY(0px) rotate(0deg);
   }
 }
 
-/* 추가: 애니메이션을 위한 키프레임 */
-@keyframes pulse {
-  0% { transform: scale(1); }
-  50% { transform: scale(1.05); }
-  100% { transform: scale(1); }
-} 
+.animate-angel-1 {
+  animation: float-angel-1 4s ease-in-out infinite;
+}
+
+.animate-angel-2 {
+  animation: float-angel-2 5s ease-in-out infinite;
+  animation-delay: 1.5s;
+}
+
+/* 아기 천사 원형 액자 스타일 및 테두리 Blurring 마스킹 */
+.angel-avatar {
+  border-radius: 50%;
+  background-color: transparent !important;
+  box-shadow: none !important;
+  border: none !important; /* 바깥의 흰색 테두리 강제 제거 */
+  padding: 0 !important;
+  /* radial-gradient 마스크의 비율을 안쪽으로 좁혀서 흰색 테두리를 완전히 깎아내고 경계를 흐리게(blurring) 만듦 */
+  -webkit-mask-image: radial-gradient(circle, rgba(0,0,0,1) 40%, rgba(0,0,0,0) 80%) !important;
+  mask-image: radial-gradient(circle, rgba(0,0,0,1) 40%, rgba(0,0,0,0) 80%) !important;
+  -webkit-mask-size: contain;
+  mask-size: contain;
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+  -webkit-mask-position: center;
+  mask-position: center;
+}
+
+/* GNB Glow Start Button (밝은 테마 보정) */
+.btn-glow {
+  position: relative;
+  overflow: hidden;
+}
+.btn-glow::after {
+  content: '';
+  position: absolute;
+  top: -50%;
+  left: -50%;
+  width: 200%;
+  height: 200%;
+  background: linear-gradient(45deg, transparent, rgba(255, 255, 255, 0.25), transparent);
+  transform: rotate(45deg);
+  transition: 0.5s;
+}
+.btn-glow:hover::after {
+  left: 120%;
+}
+
+/* Custom Scrollbar for Cosmic Mood (밝은 퍼플 톤) */
+::-webkit-scrollbar {
+  width: 8px;
+}
+::-webkit-scrollbar-track {
+  background: #FCFBF7;
+}
+::-webkit-scrollbar-thumb {
+  background: #e9d5ff;
+  border-radius: 4px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #d8b4fe;
+}
+
+/* Bootstrap Overrides for Light Cosmic Theme */
+.modal-content {
+  background: rgba(255, 255, 255, 0.95) !important;
+  backdrop-filter: blur(24px) !important;
+  -webkit-backdrop-filter: blur(24px) !important;
+  border: 1px solid rgba(168, 85, 247, 0.25) !important;
+  color: #2A2830 !important;
+  border-radius: 1.5rem !important;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.1) !important;
+}
+
+.modal-header, .modal-footer {
+  border-color: rgba(168, 85, 247, 0.1) !important;
+}
+
+.modal-header .btn-close {
+  filter: none !important;
+}
+
+.progress {
+  background-color: rgba(168, 85, 247, 0.08) !important;
+  border-radius: 9999px !important;
+  height: 8px !important;
+}
+
+.progress-bar {
+  background: linear-gradient(90deg, #a855f7 0%, #ec4899 100%) !important;
+}
+
+/* Card image hovering effect */
+.tarot-card-hover {
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+.tarot-card-hover:hover {
+  transform: translateY(-6px) scale(1.03);
+  box-shadow: 0 12px 24px rgba(168, 85, 247, 0.15);
+}
+
+/* 전역 헤더 선명도 및 가독성 강화 */
+h1, h2, h3, h4, h5, h6 {
+  color: #1a0f30 !important; /* 매우 진한 딥 퍼플 그레이 */
+  font-weight: 800 !important; /* 굵고 진하게 강조 */
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.04) !important;
+}
+
+/* fixed GNB로 인해 헤더 윗부분이 잘리는 현상을 해결하기 위해 App 전체에 패딩 탑 추가 */
+.App {
+  padding-top: 100px !important;
+}
+
+/* 페이지 최상단 h2 헤더들이 네비바 아래에 가리지 않도록 추가적인 위쪽 여백 확보 */
+h2 {
+  margin-top: 40px !important;
+}
+
+/* Textarea 자동 줄바꿈 및 높이 자동 조절 보장 */
+textarea, textarea.form-control, textarea.glass-input {
+  height: auto !important;
+  white-space: pre-wrap !important;
+  word-break: break-word !important;
+  overflow-y: auto !important;
+}
