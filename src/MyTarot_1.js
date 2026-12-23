@@ -1,5 +1,7 @@
-import React, { useState, useEffect } from "react";
-import { motion } from "framer-motion";
+import React, { useState, useEffect, useRef, useCallback } from "react";
+import AngelIntro from './AngelIntro';
+import CardSpread, { prepareSpread } from './CardSpread';
+import { AnimatePresence, motion } from "framer-motion";
 import jsPDF from "jspdf";
 import 'bootstrap/dist/css/bootstrap.min.css'
 import { Button as BsButton, Form, InputGroup, Card as BsCard, Container, Row, Col, Badge, Modal } from 'react-bootstrap';
@@ -119,11 +121,14 @@ const determineCardCount = async (question, locale) => {
 export default function MyTarot() {
   const navigate = useNavigate();
   const { user, checkEmailVerification, resendVerificationEmail } = useAuth();
-  const { language, setLanguage, t } = useLanguage();
+  const { language, t } = useLanguage();
   const [selectedCards, setSelectedCards] = useState([]);
   const [showResult, setShowResult] = useState(false);
   const [started, setStarted] = useState(false);
-  const [questionSubmitted, setQuestionSubmitted] = useState(false);
+  const [questionStage, setQuestionStage] = useState('editing');
+  const spreadVideo = useRef(null);
+  const finishSpread = useCallback(() => setQuestionStage('submitted'), []);
+  const spreading = questionStage === 'spreading';
   const [question, setQuestion] = useState("");
   const [listening, setListening] = useState(false);
   const [gptResponse, setGptResponse] = useState("");
@@ -545,61 +550,22 @@ export default function MyTarot() {
   };
 
   if (!started) {
-    return (
-      <div className="relative flex flex-col items-center min-h-screen w-full text-center px-4 overflow-hidden">
-        <div className="d-flex flex-column align-items-center justify-content-center min-vh-100">
-          <div className="position-relative" style={{ width: "500px", height: "700px", marginBottom: "20px" }}>
-            <video
-              autoPlay
-              loop
-              muted
-              playsInline
-              className="w-100 h-100 object-cover"
-              style={{ boxShadow: "0 0 30px rgba(147,51,234,0.5)", border: "none" }}
-            >
-              <source src="/videos/winged_angel.mp4" type="video/mp4" />
-              Your browser does not support the video tag.
-            </video>
-          </div>
-
-          <div className="d-flex justify-content-center align-items-center mb-3">
-            <span className="display-5 me-4">🔮</span>
-            <BsButton
-              variant="primary"
-              size="lg"
-              className="py-3 px-5 shadow-lg btn-glow"
-              style={{
-                background: 'linear-gradient(135deg, #9333EA, #4F46E5)',
-                border: '2px solid rgba(255,255,255,0.2)',
-                boxShadow: '0 0 20px rgba(147,51,234,0.5)',
-                transition: 'all 0.3s ease'
-              }}
-              onClick={() => setStarted(true)}
-            >
-              {t('startReadingBtn')}
-            </BsButton>
-            <span className="display-5 ms-4">🔮</span>
-          </div>
-
-          {/* 스플래시 화면 전용 언어 간편 토글 */}
-          <div className="mt-2">
-            <button
-              onClick={() => setLanguage(language === 'ko' ? 'en' : 'ko')}
-              className="py-2 px-4 rounded-xl border border-purple-200 text-purple-900 hover:bg-purple-100 text-xs font-bold transition-all bg-white flex items-center space-x-1.5 shadow-sm mx-auto focus:outline-none"
-              style={{ minWidth: '120px', justifyContent: 'center' }}
-            >
-              <Globe className="w-3.5 h-3.5 text-purple-700" />
-              <span>{language === 'ko' ? 'English (영어 버전)' : '한국어 (Korean)'}</span>
-            </button>
-          </div>
-        </div>
-      </div>
-    );
+    return <AngelIntro onStart={() => setStarted(true)} />;
   }
 
-  if (!questionSubmitted) {
+  const spread = (
+    <AnimatePresence>
+      {questionStage !== 'submitted' && (
+        <CardSpread key="spread" videoRef={spreadVideo} active={spreading}
+          onFinish={finishSpread} language={language} />
+      )}
+    </AnimatePresence>
+  );
+
+  if (questionStage === 'editing') {
     return (
       <Container className="py-5 min-vh-100 d-flex flex-column justify-content-center align-items-center" style={{ paddingTop: "125px" }}>
+        {spread}
         <h2 className="display-5 font-weight-bold mb-5">{t('whatIsYourQuestion')}</h2>
         <Row className="justify-content-center w-100">
           <Col md={8} lg={6}>
@@ -608,6 +574,7 @@ export default function MyTarot() {
                 as="textarea"
                 rows={3}
                 placeholder={t('questionPlaceholder')}
+                disabled={isQuestionLoading}
                 value={question}
                 onChange={(e) => setQuestion(e.target.value)}
                 className="py-3 px-3 border-right-0"
@@ -624,6 +591,7 @@ export default function MyTarot() {
               />
               <BsButton
                 variant="outline-secondary"
+                disabled={isQuestionLoading}
                 onClick={startVoiceInput}
                 className="px-4 d-flex align-items-center justify-content-center"
                 style={{
@@ -700,7 +668,10 @@ export default function MyTarot() {
                     return;
                   }
 
-                  // 1. 로딩 펄스를 켜기 전, 최신 쿠폰 갯수를 먼저 사전 검사 (무한 대기 멈춤 원천 방지)
+                  // Reserve sound on the submit gesture, before the async checks.
+                  const video = spreadVideo.current;
+                  const playSpread = prepareSpread(video);
+                  setIsQuestionLoading(true);
                   let currentCoupons = user.couponCount !== undefined ? user.couponCount : 0;
                   let currentRole = user.role || 'free';
 
@@ -716,25 +687,16 @@ export default function MyTarot() {
 
                   const isUnlimitedUser = currentRole === 'admin' || currentRole === 'unlimited' || currentRole === 'vip';
                   
-                  // 쿠폰이 0개이면 생각중 로딩을 켜지 않고 즉시 쿠폰 충전 팝업 오픈!
                   if (!isUnlimitedUser && currentCoupons <= 0) {
+                    setIsQuestionLoading(false);
                     setShowCouponRequiredModal(true);
                     return;
                   }
 
-                  // 2. 쿠폰이 1개 이상 있는 유저만 생각 중 로딩을 켜고 진행
-                  setIsQuestionLoading(true);
-                  try {
-                    const cardCount = await determineCardCount(question, language);
-                    setMaxSelectable(cardCount);
-                    setQuestionSubmitted(true);
-                  } catch (error) {
-                    console.error("Error in question submission:", error);
-                    setMaxSelectable(3);
-                    setQuestionSubmitted(true);
-                  } finally {
-                    setIsQuestionLoading(false);
-                  }
+                  const cardCount = await determineCardCount(question, language);
+                  setMaxSelectable(cardCount);
+                  setIsQuestionLoading(false);
+                  setQuestionStage(playSpread && !video.error ? 'spreading' : 'submitted');
                 }}
               >
                 {t('submitBtn')}
@@ -1346,7 +1308,7 @@ export default function MyTarot() {
               setSelectedCards([]);
               setShowResult(false);
               setQuestion("");
-              setQuestionSubmitted(false);
+              setQuestionStage('editing');
               setGptResponse("");
               setEnResponse("");
               setChatHistory([]);
@@ -1549,9 +1511,10 @@ export default function MyTarot() {
   }
 
   return (
-    <Container fluid className="py-4 position-relative min-vh-100 d-flex flex-column" style={{ paddingTop: "135px" }}>
-      <div className="text-center mb-4 w-100" style={{ maxWidth: '1200px', margin: '0 auto' }}>
-        <h2 className="display-4 font-weight-bold mb-2" style={{ color: "#1E1B4B", fontWeight: "800" }}>
+    <Container fluid className="py-4 position-relative min-vh-100 d-flex flex-column" style={{ paddingTop: "135px", ...(spreading ? { overflow: 'clip', height: '100dvh' } : {}) }}>
+      {spread}
+      <div inert={spreading} className="text-center mb-4 w-100" style={{ maxWidth: '1200px', margin: '0 auto' }}>
+        <h2 className="tarot-deck-title display-4 font-weight-bold mb-2" style={{ color: "#1E1B4B", fontWeight: "800" }}>
           {waitingForExtraCard ? t('drawExtraCardGuide') : t('drawCardsGuide', { count: maxSelectable })}
         </h2>
         <p className="text-purple-700/80 text-xs sm:text-sm font-medium mt-1 mb-0">
@@ -1559,8 +1522,8 @@ export default function MyTarot() {
         </p>
       </div>
 
-      <div className="flex-grow-1 d-flex flex-column align-items-center justify-content-start" style={{ marginTop: "60px" }}>
-        <div className="w-100 d-flex flex-column align-items-center" style={{ maxWidth: '1200px', margin: '0 auto' }}>
+      <div inert={spreading} className="tarot-deck-scroll flex-grow-1 d-flex flex-column align-items-center justify-content-start" style={{ marginTop: "60px" }}>
+        <div className="tarot-deck-rows w-100 d-flex flex-column align-items-center" style={{ maxWidth: '1200px', margin: '0 auto' }}>
           {spreadChunks.map((chunk, index) => (
             <div key={index} className="position-relative w-100 d-flex justify-content-center mb-4" style={{ height: '160px', overflow: 'visible', marginTop: index === 0 ? '0' : '0' }}>
               <div className="position-absolute d-flex align-items-center" style={{ left: '50%', transform: 'translateX(-50%)' }}>
@@ -1618,6 +1581,7 @@ export default function MyTarot() {
                           }}
                         />
                         <motion.img
+                          fetchPriority="low"
                           src={card.frontImage}
                           alt={card.name}
                           className={`rounded shadow position-absolute top-0 start-0 ${isSelected ? 'opacity-100' : 'opacity-0'}`}

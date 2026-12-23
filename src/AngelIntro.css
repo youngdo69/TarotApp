@@ -1,0 +1,57 @@
+.angel-intro {
+  min-height: calc(100vh - 100px);
+  min-height: calc(100svh - 100px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  padding: 24px 0;
+  background: radial-gradient(ellipse at 30% 50%, #37195780, transparent 48%),
+              radial-gradient(ellipse at 70% 42%, #12346091, transparent 50%), #080616;
+}
+.angel-card {
+  position: relative;
+  width: min(90vw, 520px);
+  width: min(90vw, 520px, max(220px, calc(80svh - 218px)));
+  aspect-ratio: 4 / 5;
+  border-radius: 7%;
+  overflow: hidden;
+  box-shadow: 0 15px 60px #010010b0, 0 0 44px #8a64ff30;
+}
+.angel-card img, .angel-card video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.angel-toggle, .angel-start {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50px;
+}
+.angel-toggle {
+  position: absolute;
+  right: 5%;
+  bottom: 6%;
+  width: 40px;
+  height: 40px;
+  color: #ffe7bf;
+  background: #0d092ccc;
+  border: 1px solid #ffdda980;
+}
+.angel-start {
+  gap: 12px;
+  padding: 14px clamp(16px, 6vw, 44px);
+  font-size: 18px;
+  font-weight: 700;
+  color: #231333;
+  background: linear-gradient(115deg, #eab67f, #fff0c7, #efbd8c);
+  border: 1px solid #fff3cc;
+  box-shadow: 0 4px 28px #e3a05624;
+}
+.angel-intro button:hover { filter: brightness(1.15); }
+.angel-intro button:focus-visible { outline: 3px solid white; outline-offset: 3px; }
+
+.angel-language { color: #efe1ff; font-size: 14px; background: transparent; border: 0; padding: 6px 14px; }

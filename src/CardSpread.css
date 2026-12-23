@@ -1,0 +1,48 @@
+.card-spread {
+  position: fixed;
+  inset: 0;
+  z-index: 1050;
+  background: radial-gradient(ellipse at center, #372154, #0d091d 75%);
+}
+.card-spread:not([hidden]) {
+  display: grid;
+  place-items: center;
+}
+.card-spread video {
+  width: min(100vw, 100vh);
+  width: min(100vw, 100dvh);
+  aspect-ratio: 1;
+  object-fit: contain;
+  mask-image:
+    linear-gradient(to right, transparent, black 10%, black 90%, transparent),
+    linear-gradient(to bottom, transparent, black 11%, black 86%, transparent);
+  mask-composite: intersect;
+  animation: spread-in 160ms ease-out;
+}
+@keyframes spread-in {
+  from { opacity: 0; }
+}
+.card-spread button {
+  position: absolute;
+  right: max(16px, env(safe-area-inset-right));
+  bottom: max(16px, env(safe-area-inset-bottom));
+  min-height: 44px;
+  padding: 0 18px;
+  color: #fff6e4;
+  background: #17102bcb;
+  border: 1px solid #ffdda980;
+  border-radius: 24px;
+}
+
+/* The original rows are 25 gaps of 20px plus an 80px card. */
+@media (max-width: 710px) {
+  .tarot-deck-title.display-4 { font-size: clamp(20px, 6vw, 34px); word-break: keep-all; }
+  .tarot-deck-scroll {
+    align-items: flex-start !important;
+    overflow-x: auto;
+    margin-top: 0 !important;
+    padding: 112px 0 24px;
+  }
+  .tarot-deck-rows { min-width: 620px; }
+  .tarot-deck-rows > div { left: -40px; }
+}
