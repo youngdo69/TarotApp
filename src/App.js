@@ -85,8 +85,8 @@ function Navigation() {
 
         {/* 메뉴바 영역 */}
         <div className="flex items-center space-x-3 sm:space-x-4 md:space-x-6">
-          {/* 데스크톱 메뉴바 (md 이상 노출) */}
-          <div className="hidden md:flex items-center space-x-6">
+          {/* 데스크톱 메뉴바 (xl 이상 노출) */}
+          <div className="hidden xl:flex items-center space-x-6">
             <Link to="/cards" className="text-purple-900 hover:text-purple-700 transition-colors text-sm font-semibold no-underline flex items-center space-x-1">
               <BookOpen className="w-4 h-4 mr-1 text-purple-700" />
               <span>{t('viewCards')}</span>
@@ -153,7 +153,7 @@ function Navigation() {
           </button>
           
           {/* 타로 상담 시작 퀵링크 버튼 - 데스크톱만 노출 */}
-          <div className="hidden md:block">
+          <div className="hidden xl:block">
             <Link 
               to="/" 
               className="py-2 px-4 bg-gradient-to-r from-[#FF6B6B] to-[#FF8E53] hover:from-[#FF5252] hover:to-[#FF7A3B] text-white font-bold rounded-lg shadow-md shadow-[#FF6B6B]/20 transition-all text-xs no-underline flex items-center space-x-1 btn-glow border-0"
@@ -163,8 +163,8 @@ function Navigation() {
             </Link>
           </div>
 
-          {/* 모바일 햄버거 토글 버튼 (md 미만 노출) */}
-          <div className="flex md:hidden items-center">
+          {/* 모바일 햄버거 토글 버튼 (xl 미만 노출) */}
+          <div className="flex xl:hidden items-center">
             <button
               onClick={() => setMenuOpen(!menuOpen)}
               className="p-1.5 rounded-lg hover:bg-purple-100/50 text-purple-950 transition-colors bg-transparent border-0 focus:outline-none"
@@ -176,7 +176,7 @@ function Navigation() {
       </nav>
     </div>
 
-      {/* 모바일 드롭다운 메뉴 (md 미만 노출) */}
+      {/* 모바일 드롭다운 메뉴 (xl 미만 노출) */}
       <AnimatePresence>
         {menuOpen && (
           <motion.div
@@ -184,7 +184,7 @@ function Navigation() {
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -20 }}
             transition={{ duration: 0.2 }}
-            className="md:hidden fixed top-[56px] left-4 right-4 z-[49] glass-card border border-purple-100 shadow-2xl p-5 rounded-2xl flex flex-col space-y-4 text-start bg-white/95"
+            className="xl:hidden fixed top-[56px] left-4 right-4 z-[49] glass-card border border-purple-100 shadow-2xl p-5 rounded-2xl flex flex-col space-y-4 text-start bg-white/95"
             style={{ zIndex: 49 }}
           >
             <Link 

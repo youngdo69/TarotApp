@@ -34,15 +34,107 @@
   border-radius: 24px;
 }
 
-/* The original rows are 25 gaps of 20px plus an 80px card. */
-@media (max-width: 710px) {
-  .tarot-deck-title.display-4 { font-size: clamp(20px, 6vw, 34px); word-break: keep-all; }
-  .tarot-deck-scroll {
-    align-items: flex-start !important;
-    overflow-x: auto;
-    margin-top: 0 !important;
-    padding: 112px 0 24px;
+.tarot-picker.container-fluid {
+  padding: 0 max(14px, env(safe-area-inset-right)) max(20px, env(safe-area-inset-bottom)) max(14px, env(safe-area-inset-left));
+}
+.tarot-picker-heading {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+  margin: 0 auto 18px;
+  color: #683990;
+  font-size: 14px;
+}
+.tarot-picker-heading h2 {
+  flex-basis: 100%;
+  margin: 0 !important;
+  font-size: clamp(21px, 4vw, 38px);
+  text-align: center;
+  word-break: keep-all;
+}
+.tarot-picker-heading button {
+  border: 1px solid #d9c1ed;
+  border-radius: 20px;
+  padding: 6px 14px;
+  background: #fff;
+  color: #66228b;
+  font-weight: 600;
+}
+/* The first track holds a whole card. Every other track is its visible strip. */
+.tarot-grid {
+  --card: 80px;
+  --strips: 25;
+  --gap: 32px;
+  display: grid;
+  isolation: isolate;
+  grid-template-columns: var(--card) repeat(var(--strips), minmax(0, 1fr));
+  row-gap: var(--gap);
+  max-width: 810px;
+  margin: auto;
+  touch-action: auto;
+}
+.tarot-grid.is-compact { --card: 54px; --gap: 18px; }
+.tarot-grid button {
+  position: relative;
+  height: calc(var(--card) * 1.757);
+  padding: 0;
+  border: 0;
+  background: transparent;
+  scroll-margin-top: 110px;
+}
+.tarot-face {
+  position: absolute;
+  right: 0;
+  top: 0;
+  width: var(--card);
+  height: 100%;
+  pointer-events: none;
+  transform-style: preserve-3d;
+}
+.tarot-face img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border-radius: 6%;
+  box-shadow: 0 3px 7px #2714384d;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+.tarot-face img + img { transform: rotateY(180deg); }
+.tarot-grid button:focus-visible { z-index: 90 !important; outline: 3px solid #ae50cf; }
+@media (hover: hover) and (pointer: fine) {
+  .tarot-grid button:hover .tarot-face { top: -7%; }
+}
+.tarot-picked { margin-top: 90px; }
+.tarot-picked-card { width: 150px; }
+@media (max-width: 710px), (orientation: portrait) {
+  .tarot-grid {
+    --card: 44px;
+    --gap: 12px;
+    --strips: 12;
+    --card: clamp(32px, calc((100svh - 262px) / 10.542), 76px);
+    --gap: clamp(10px, 1.7svh, 20px);
+    max-width: 520px;
   }
-  .tarot-deck-rows { min-width: 620px; }
-  .tarot-deck-rows > div { left: -40px; }
+  .tarot-grid.is-compact { --card: clamp(26px, calc((100svh - 252px) / 13.5), 54px); --gap: 10px; }
+}
+@media (max-width: 1024px) {
+  .tarot-picked { margin-top: 28px; gap: 8px; flex-wrap: wrap; }
+  .tarot-picked-card { width: min(29%, 140px); transform: none !important; }
+}
+@media (orientation: landscape) and (max-height: 600px) {
+  .App:has(.tarot-picker) { padding-top: 75px !important; }
+  .tarot-picker-heading { margin-bottom: 10px; font-size: 12px; gap: 4px 10px; }
+  .tarot-picker-heading h2 { flex-basis: auto; font-size: clamp(16px, 3vw, 22px); }
+  .tarot-grid {
+    max-width: min(810px, calc(26 * var(--card)));
+    --strips: 25;
+    --card: 38px;
+    --card: clamp(32px, calc((100svh - 158px) / 5.271), 76px);
+    --gap: 10px;
+  }
+  .tarot-grid.is-compact { --card: clamp(26px, calc((100svh - 158px) / 6.8), 54px); }
 }

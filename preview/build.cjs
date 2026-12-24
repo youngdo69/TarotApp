@@ -29,7 +29,7 @@ fs.writeFileSync(html, original.replace('<script src="https://cdn.portone.io/v2/
   <meta name="robots" content="noindex">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; form-action 'none'">`)
   .replace('<body>', `<body><div style="position:fixed;top:0;left:0;right:0;background:#321954;color:white;font:12px/26px sans-serif;text-align:center;z-index:1000">체험 모드 · 모의 응답 · 결제 및 쿠폰 차감 없음</div>
-  <style>.App > .fixed.top-0 {top:26px!important} body:has(.card-spread:not([hidden])) > div:first-child{display:none}</style>`));
+  <style>.App > .fixed.top-0 {top:26px!important} body:has(.card-spread:not([hidden])) > div:first-child{display:none} @media (orientation:landscape) and (max-height:600px){.App:has(.tarot-picker){padding-top:101px!important}}</style>`));
 execFileSync(process.execPath,[require.resolve('react-scripts/scripts/build')],{
   cwd: work, stdio: 'inherit', env: {...process.env, GENERATE_SOURCEMAP:'false', BUILD_PATH:'build'}
 });

@@ -4,7 +4,7 @@ import CardSpread, { prepareSpread } from './CardSpread';
 import { AnimatePresence, motion } from "framer-motion";
 import jsPDF from "jspdf";
 import 'bootstrap/dist/css/bootstrap.min.css'
-import { Button as BsButton, Form, InputGroup, Card as BsCard, Container, Row, Col, Badge, Modal } from 'react-bootstrap';
+import { Button as BsButton, Form, InputGroup, Card as BsCard, Container, Row, Col, Modal } from 'react-bootstrap';
 import { getTarotReadingAPI, determineCardCountAPI, getFollowUpReadingAPI, getUserProfile } from "./firebase";
 import { useAuth } from "./context/AuthContext";
 import { useLanguage } from "./context/LanguageContext";
@@ -217,11 +217,27 @@ export default function MyTarot() {
     recognition.onerror = () => setListening(false);
   };
 
-  const spreadCount = 3;
-  const cardsPerSpread = Math.ceil(tarotDeck.length / spreadCount);
-  const spreadChunks = Array.from({ length: spreadCount }, (_, i) =>
-    tarotDeck.slice(i * cardsPerSpread, (i + 1) * cardsPerSpread)
-  );
+  const [compactDeck, setCompactDeck] = useState(false);
+  const pinchStart = useRef(null);
+
+  // At the browser's normal zoom, an inward pinch can still shrink the deck.
+  // Leave browser zoom, panning and accessibility gestures enabled.
+  function startPinch({ touches }) {
+    pinchStart.current = null;
+    if (touches.length !== 2 || window.visualViewport?.scale > 1.01) return;
+    const [a, b] = touches;
+    pinchStart.current = Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY);
+  }
+
+  function resizeDeck({ touches }) {
+    if (!pinchStart.current || touches.length !== 2) return;
+    const [a, b] = touches;
+    const ratio = Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY) / pinchStart.current;
+    if (ratio < 0.88 || ratio > 1.12) {
+      setCompactDeck(ratio < 1);
+      pinchStart.current = null;
+    }
+  }
 
   const simulateProgress = () => {
     let progress = 0;
@@ -828,14 +844,11 @@ export default function MyTarot() {
     return (
       <Container className="py-5 text-center min-vh-100">
         <h2 className="display-5 font-weight-bold mb-2">{t('selectedCardsTitle')}</h2>
-        <p className="text-purple-700/80 text-xs sm:text-sm font-medium mb-4">
-          {t('landscapeTip')}
-        </p>
-        <div className="d-flex justify-content-center mb-5" style={{ marginTop: "110px", minHeight: "250px" }}>
+        <div className="tarot-picked d-flex justify-content-center mb-5">
           {selectedCards.map((card, index) => (
             <div
               key={card.id}
-              className="mx-n3 transform-gpu"
+              className="tarot-picked-card"
               style={{
                 zIndex: selectedCards.length - index,
                 transform: `scale(1.2) rotate(${(index - 1) * 5}deg)`,
@@ -851,7 +864,7 @@ export default function MyTarot() {
                 alt={card.name}
                 className="img-fluid rounded shadow-lg"
                 style={{
-                  maxWidth: '150px',
+                  width: '100%',
                   boxShadow: '0 10px 25px rgba(0,0,0,0.2)'
                 }}
               />
@@ -1511,109 +1524,36 @@ export default function MyTarot() {
   }
 
   return (
-    <Container fluid className="py-4 position-relative min-vh-100 d-flex flex-column" style={{ paddingTop: "135px", ...(spreading ? { overflow: 'clip', height: '100dvh' } : {}) }}>
+    <Container fluid className="tarot-picker" style={spreading ? { overflow: 'clip', height: '100dvh' } : {}}>
       {spread}
-      <div inert={spreading} className="text-center mb-4 w-100" style={{ maxWidth: '1200px', margin: '0 auto' }}>
-        <h2 className="tarot-deck-title display-4 font-weight-bold mb-2" style={{ color: "#1E1B4B", fontWeight: "800" }}>
+      <div inert={spreading} className="tarot-picker-heading">
+        <h2>
           {waitingForExtraCard ? t('drawExtraCardGuide') : t('drawCardsGuide', { count: maxSelectable })}
         </h2>
-        <p className="text-purple-700/80 text-xs sm:text-sm font-medium mt-1 mb-0">
-          {t('landscapeTip')}
-        </p>
+        <span aria-live="polite">{t('cardsSelectedCount', { selected: selectedCards.length, max: maxSelectable })}</span>
+        <button type="button" onClick={() => setCompactDeck(value => !value)}>
+          {t(compactDeck ? 'normalDeck' : 'compactDeck')}
+        </button>
       </div>
-
-      <div inert={spreading} className="tarot-deck-scroll flex-grow-1 d-flex flex-column align-items-center justify-content-start" style={{ marginTop: "60px" }}>
-        <div className="tarot-deck-rows w-100 d-flex flex-column align-items-center" style={{ maxWidth: '1200px', margin: '0 auto' }}>
-          {spreadChunks.map((chunk, index) => (
-            <div key={index} className="position-relative w-100 d-flex justify-content-center mb-4" style={{ height: '160px', overflow: 'visible', marginTop: index === 0 ? '0' : '0' }}>
-              <div className="position-absolute d-flex align-items-center" style={{ left: '50%', transform: 'translateX(-50%)' }}>
-                {chunk.map((card, i) => {
-                  const isSelected = selectedCards.find((c) => c.id === card.id);
-                  const cardWidth = 80;
-                  const totalCards = chunk.length;
-                  const cardSpacing = 20;
-                  const offset = i * cardSpacing;
-                  const totalSpreadWidth = (totalCards - 1) * cardSpacing;
-                  const startOffset = -totalSpreadWidth / 2;
-
-                  return (
-                    <motion.div
-                      key={card.id}
-                      className="position-absolute cursor-pointer"
-                      style={{
-                        left: `${startOffset + offset}px`,
-                        width: `${cardWidth}px`,
-                        zIndex: isSelected ? 50 : (totalCards - i)
-                      }}
-                      initial={{ opacity: 0, y: 20 }}
-                      animate={{
-                        opacity: 1,
-                        y: isSelected ? -25 : 0,
-                        transition: {
-                          delay: i * 0.01,
-                          type: "spring",
-                          stiffness: 100
-                        }
-                      }}
-                      whileHover={{
-                        y: -15,
-                        transition: { duration: 0.2 }
-                      }}
-                      onClick={() => toggleCard(card)}
-                    >
-                      <motion.div
-                        className="position-relative"
-                        initial={false}
-                        animate={{
-                          rotateY: isSelected ? 180 : 0,
-                          scale: isSelected ? 1.2 : 1,
-                        }}
-                        transition={{ duration: 0.6, ease: "easeInOut" }}
-                      >
-                        <motion.img
-                          src={card.backImage}
-                          alt="Card Back"
-                          className={`rounded shadow ${isSelected ? 'opacity-0' : 'opacity-100'}`}
-                          style={{
-                            width: '80px',
-                            height: 'auto',
-                            filter: isSelected ? 'none' : 'drop-shadow(0 4px 6px rgba(0, 0, 0, 0.5))'
-                          }}
-                        />
-                        <motion.img
-                          fetchPriority="low"
-                          src={card.frontImage}
-                          alt={card.name}
-                          className={`rounded shadow position-absolute top-0 start-0 ${isSelected ? 'opacity-100' : 'opacity-0'}`}
-                          style={{
-                            width: '80px',
-                            height: 'auto',
-                            transform: 'rotateY(180deg)',
-                            filter: 'drop-shadow(0 8px 16px rgba(0, 0, 0, 0.5))'
-                          }}
-                        />
-                      </motion.div>
-                    </motion.div>
-                  );
-                })}
-              </div>
-            </div>
-          ))}
-        </div>
+      <div inert={spreading} onTouchStart={startPinch} onTouchMove={resizeDeck}
+        className={`tarot-grid${compactDeck ? ' is-compact' : ''}`}>
+        {tarotDeck.map((card, i) => {
+          const selected = selectedCards.some(c => c.id === card.id);
+          return (
+            <button type="button" key={card.id} aria-pressed={selected}
+              aria-label={selected ? card.name : t('deckCard', { number: i + 1 })}
+              style={{ zIndex: selected ? tarotDeck.length + 1 : tarotDeck.length - i }}
+              onClick={() => toggleCard(card)}>
+              <motion.span className="tarot-face" initial={false}
+                animate={{ rotateY: selected ? 180 : 0, y: selected ? '-10%' : 0 }}
+                transition={{ duration: 0.32 }}>
+                <img src={card.backImage} alt="" draggable="false" />
+                <img src={card.frontImage} alt="" draggable="false" fetchPriority="low" />
+              </motion.span>
+            </button>
+          );
+        })}
       </div>
-
-      {selectedCards.length > 0 && (
-        <div className="position-fixed bottom-0 start-0 end-0 d-flex justify-content-center mb-4">
-          <Badge
-            pill
-            bg="light"
-            className="px-4 py-2 shadow"
-            style={{ backdropFilter: 'blur(8px)', backgroundColor: 'rgba(255,255,255,0.8)' }}
-          >
-            <span className="fw-bold text-dark">{t('cardsSelectedCount', { selected: selectedCards.length, max: maxSelectable })}</span>
-          </Badge>
-        </div>
-      )}
 
       {/* 회원가입 & 로그인 필요 안내 모달 */}
       <Modal show={showLoginRequiredModal} onHide={() => setShowLoginRequiredModal(false)} centered className="border-0">
