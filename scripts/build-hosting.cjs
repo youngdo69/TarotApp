@@ -19,7 +19,7 @@ async function build() {
   for (const value of [config.appId, config.apiKey, 'getTarotReading', 'determineCardCount']) {
     if (!code.includes(value)) throw Error('Missing Firebase integration');
   }
-  for (const file of ['celestial.mp4','celestial.webp','angel-start.mp3','angel-flick.mp4','angel-flick.webp']) {
+  for (const file of ['celestial.mp4','celestial.webp','angel-start.mp3','angel-flick.mp4','angel-flick-mobile.mp4','angel-flick.webp']) {
     if (!fs.statSync(path.join(folder,'videos',file)).size) throw Error(file);
   }
 }

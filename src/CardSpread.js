@@ -5,15 +5,14 @@ import './CardSpread.css';
 // Start on the submit gesture, before the async card count request. Keep the
 // same media element so browsers can resume it with audio after the response.
 export function prepareSpread(video) {
-  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches || video.error) {
-    return false;
+  if (!video || window.matchMedia('(prefers-reduced-motion: reduce)').matches || video.error) {
+    return;
   }
   video.play().then(() => {
     if (video.hidden) video.pause();
   }).catch(() => {
     // Retry when visible. Some browsers disallow playing hidden media.
   });
-  return true;
 }
 
 export default function CardSpread({ videoRef, active, onFinish, language }) {
@@ -21,31 +20,31 @@ export default function CardSpread({ videoRef, active, onFinish, language }) {
   useEffect(() => {
     if (!active || !present) return;
     const video = videoRef.current;
-    if (video.error) {
-      onFinish();
-      return;
-    }
+    if (video.error) video.load();
 
     // Mounting the deck can take a few frames on mobile. Show the full clip.
     if (video.currentTime > 0) video.currentTime = 0;
 
-    // Do not strand the reader if playback stalls without an error event.
-    const timeout = setTimeout(onFinish, 6500);
+    // Allow for a slow connection, then give the clip its full duration.
     let cancelled = false;
+    let timeout = setTimeout(onFinish, 8000);
     async function play() {
       try {
         await video.play();
-      } catch (error) {
+      } catch {
         if (cancelled) return;
-        if (error.name !== 'NotAllowedError') {
-          onFinish();
+        // Mobile browsers can also reject with AbortError after a hidden play.
+        video.muted = true;
+        try {
+          await video.play();
+        } catch {
+          if (!cancelled) onFinish();
           return;
         }
-        video.muted = true;
-        video.play().catch(() => {
-          if (!cancelled) onFinish();
-        });
       }
+      if (cancelled) return;
+      clearTimeout(timeout);
+      timeout = setTimeout(onFinish, 6000);
     }
     play();
     return () => {
@@ -69,14 +68,16 @@ export default function CardSpread({ videoRef, active, onFinish, language }) {
       <video
         ref={videoRef}
         hidden={!active}
-        src="/videos/angel-flick.mp4"
         poster="/videos/angel-flick.webp"
         preload="auto"
         playsInline
         onEnded={active ? onFinish : undefined}
         onError={active ? onFinish : undefined}
         aria-label={language === 'en' ? 'An angel fans out the deck' : '천사의 손이 타로 카드를 부채꼴로 펼칩니다'}
-      />
+      >
+        <source media="(max-width: 1024px), (pointer: coarse)" src="/videos/angel-flick-mobile.mp4" type="video/mp4" />
+        <source src="/videos/angel-flick.mp4" type="video/mp4" />
+      </video>
       <button type="button" onClick={onFinish}>{language === 'en' ? 'Skip' : '건너뛰기'}</button>
     </motion.section>
   );

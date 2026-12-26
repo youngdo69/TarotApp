@@ -52,7 +52,7 @@ with sync_playwright() as playwright:
     assert page.locator(".tarot-grid button[aria-pressed=true]").count() == 1
     cards.last.tap()
     assert cards.last.get_attribute("aria-pressed") == "true"
-    page.locator(".tarot-picker-heading button").tap()
+    page.get_by_role("button", name="작게 보기").tap()
     cards.nth(38).tap()
     page.locator(".tarot-picked").wait_for(timeout=3000)
     assert page.locator(".tarot-picked img").count() == 3

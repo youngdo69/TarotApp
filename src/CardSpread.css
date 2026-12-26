@@ -42,7 +42,7 @@
   align-items: center;
   justify-content: center;
   flex-wrap: wrap;
-  gap: 4px 14px;
+  gap: 4px 8px;
   margin: 0 auto 18px;
   color: #683990;
   font-size: 14px;
@@ -57,7 +57,7 @@
 .tarot-picker-heading button {
   border: 1px solid #d9c1ed;
   border-radius: 20px;
-  padding: 6px 14px;
+  padding: 6px 10px;
   background: #fff;
   color: #66228b;
   font-weight: 600;
@@ -137,4 +137,9 @@
     --gap: 10px;
   }
   .tarot-grid.is-compact { --card: clamp(26px, calc((100svh - 158px) / 6.8), 54px); }
+}
+
+@media (max-width: 380px), (orientation: landscape) and (max-height: 600px) {
+  .tarot-picker-heading { font-size: 12px; gap: 4px 6px; }
+  .tarot-picker-heading button { padding-inline: 7px; }
 }

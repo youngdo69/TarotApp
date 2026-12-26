@@ -686,7 +686,7 @@ export default function MyTarot() {
 
                   // Reserve sound on the submit gesture, before the async checks.
                   const video = spreadVideo.current;
-                  const playSpread = prepareSpread(video);
+                  prepareSpread(video);
                   setIsQuestionLoading(true);
                   let currentCoupons = user.couponCount !== undefined ? user.couponCount : 0;
                   let currentRole = user.role || 'free';
@@ -712,7 +712,7 @@ export default function MyTarot() {
                   const cardCount = await determineCardCount(question, language);
                   setMaxSelectable(cardCount);
                   setIsQuestionLoading(false);
-                  setQuestionStage(playSpread && !video.error ? 'spreading' : 'submitted');
+                  setQuestionStage(window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'submitted' : 'spreading');
                 }}
               >
                 {t('submitBtn')}
@@ -1531,6 +1531,9 @@ export default function MyTarot() {
           {waitingForExtraCard ? t('drawExtraCardGuide') : t('drawCardsGuide', { count: maxSelectable })}
         </h2>
         <span aria-live="polite">{t('cardsSelectedCount', { selected: selectedCards.length, max: maxSelectable })}</span>
+        <button type="button" onClick={() => setQuestionStage('spreading')}>
+          {language === 'en' ? '▶ Play spread' : '▶ 펼치기 영상'}
+        </button>
         <button type="button" onClick={() => setCompactDeck(value => !value)}>
           {t(compactDeck ? 'normalDeck' : 'compactDeck')}
         </button>
