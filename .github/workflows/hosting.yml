@@ -1,0 +1,96 @@
+name: Tarot Hosting
+on:
+  push:
+    branches: [develop, production]
+  pull_request:
+    branches: [develop, production]
+permissions:
+  contents: read
+concurrency:
+  group: hosting-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/production' }}
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      pull-requests: read
+    steps:
+      - name: Require a release from develop
+        if: github.base_ref == 'production' || github.ref == 'refs/heads/production'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SOURCE: ${{ github.event.pull_request.head.repo.full_name }}
+        run: |
+          if [[ "$GITHUB_EVENT_NAME" == pull_request ]]; then
+            [[ "$SOURCE" == "$GITHUB_REPOSITORY" && "$GITHUB_HEAD_REF" == develop ]]
+          else
+            gh api "repos/$GITHUB_REPOSITORY/commits/$GITHUB_SHA/pulls" |
+              jq -e --arg repo "$GITHUB_REPOSITORY" --arg sha "$GITHUB_SHA" 'any(.[]; .merged_at and .merge_commit_sha == $sha and .base.ref == "production" and .head.repo.full_name == $repo and .head.ref == "develop")'
+          fi
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: 24
+      - run: npm ci --no-audit --no-fund
+      - run: npm run build:preview
+        env:
+          CI: 'false'
+      - name: Check deck and spread
+        run: |
+          python -m pip install playwright==1.55.0
+          python -m playwright install --with-deps chromium
+          node preview/server.cjs &
+          trap 'kill $!' EXIT
+          curl --retry 8 --retry-connrefused -fsS localhost:3000 >/dev/null
+          python preview/check-deck.py
+          python preview/check-spread.py
+      - name: Validate live build
+        run: node scripts/build-hosting.cjs
+        env:
+          CI: 'false'
+      - name: Package Hosting files
+        if: github.event_name == 'push'
+        run: |
+          if [[ "$GITHUB_REF_NAME" == develop ]]; then
+            tar -cf site.tar firebase.develop.json .preview/site
+          else
+            tar -cf site.tar firebase.json hosting-build
+          fi
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: github.event_name == 'push'
+        with:
+          name: site
+          path: site.tar
+          retention-days: 5
+  deploy:
+    if: github.event_name == 'push' && !github.event.created
+    needs: verify
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: 24
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          name: site
+      - run: |
+          tar -xf site.tar
+          npm install -g firebase-tools@16.0.1
+      - uses: google-github-actions/auth@9f7340860df7cdfaba9f643d21e26ff0024a5e77
+        with:
+          workload_identity_provider: projects/599931585526/locations/global/workloadIdentityPools/tarot-actions/providers/github
+          service_account: hosting-${{ github.ref_name }}@${{ github.ref_name == 'production' && 'youngdo69-tarotapp' || 'goodtarot-dev-960361149' }}.iam.gserviceaccount.com
+      - name: Publish mock site
+        if: github.ref_name == 'develop'
+        run: firebase deploy --non-interactive --project goodtarot-dev-960361149 --config firebase.develop.json --only hosting:goodtarot-dev-960361149
+      - name: Publish live site
+        if: github.ref_name == 'production'
+        run: firebase deploy --non-interactive --project youngdo69-tarotapp --config firebase.json --only hosting:goodtarot
