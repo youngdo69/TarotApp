@@ -11,7 +11,7 @@ concurrency:
   cancel-in-progress: ${{ github.ref != 'refs/heads/production' }}
 jobs:
   verify:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 20
     permissions:
       contents: read
@@ -42,7 +42,9 @@ jobs:
       - name: Check deck and spread
         run: |
           python -m pip install playwright==1.55.0
-          python -m playwright install --with-deps chromium
+          # Use the runner Chrome build with H.264 playback support.
+          ln -s "$(command -v google-chrome)" "$RUNNER_TEMP/chromium"
+          export PATH="$RUNNER_TEMP:$PATH"
           node preview/server.cjs &
           trap 'kill $!' EXIT
           curl --retry 8 --retry-connrefused -fsS localhost:3000 >/dev/null
@@ -69,7 +71,7 @@ jobs:
   deploy:
     if: github.event_name == 'push' && !github.event.created && !contains(github.event.head_commit.message, '[verify only]')
     needs: verify
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 15
     permissions:
       contents: read
